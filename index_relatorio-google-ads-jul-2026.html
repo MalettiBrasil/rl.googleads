@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Ads — Relatório 01–24 Jul 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0D0D0D; --card:#1A1A1A; --card2:#1E1E1E; --border:#2A2A2A;
+    --txt:#E7E7E7; --muted:#9A9A9A; --green:#22C55E; --green2:#4ADE80;
+    --amber:#F59E0B; --red:#EF4444; --blue:#60A5FA;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 64px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:28px}
+  h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .btn{background:var(--card2);border:1px solid var(--border);color:var(--txt);padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn:hover{border-color:var(--green);color:var(--green2)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:28px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:relative}
+  .kpi .lab{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;cursor:help;border-bottom:1px dotted #444;display:inline-block}
+  .kpi .val{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.5px}
+  .kpi .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .kpi .val.good{color:var(--green2)}
+  .delta{font-size:12px;font-weight:700;margin-top:5px;display:inline-flex;align-items:center;gap:4px}
+  .delta.pos{color:var(--green2)}
+  .delta.neg{color:var(--red)}
+  .delta small{color:var(--muted);font-weight:500}
+  .kpi[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:0;top:100%;margin-top:6px;background:#000;border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;color:#ccc;width:220px;z-index:10;font-weight:400;text-transform:none;letter-spacing:0}
+  section{margin-bottom:34px}
+  h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  h2 .dot{width:8px;height:8px;border-radius:50%}
+  .chart-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+  .tab.active{color:#0D0D0D;background:var(--green);border-color:var(--green)}
+  .camp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .camp-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .camp-card .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+  .camp-card .v{font-size:19px;font-weight:700;margin-top:4px}
+  .block{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:12px}
+  .block.pos{border-left-color:var(--green)}
+  .block.warn{border-left-color:var(--amber)}
+  .block.crit{border-left-color:var(--red)}
+  .block h3{font-size:14.5px;font-weight:700;margin-bottom:6px}
+  .block p{font-size:13.5px;color:#C9C9C9}
+  .block .act{margin-top:10px;font-size:13px;color:var(--txt);background:var(--card2);border-radius:8px;padding:10px 14px;border:1px solid var(--border)}
+  .block .act b{color:var(--green2)}
+  .steps{counter-reset:s}
+  .step{display:flex;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:15px 18px;margin-bottom:10px;align-items:flex-start}
+  .step .n{background:var(--green);color:#0D0D0D;font-weight:800;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+  .step p{font-size:13.5px;color:#C9C9C9}
+  .step b{color:var(--txt)}
+  footer{border-top:1px solid var(--border);padding-top:18px;color:var(--muted);font-size:12px}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#0D0D0D;font-weight:700;padding:12px 20px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media(max-width:640px){.kpi .val{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Google Ads — SHR Maletti Brasil</h1>
+    <div class="sub">Período: 1 a 24 de julho de 2026 &nbsp;·&nbsp; Relatório gerado em 24/07/2026 &nbsp;·&nbsp; 4 campanhas ativas</div>
+  </div>
+  <button class="btn" onclick="copiarResumo()">Copiar resumo executivo</button>
+</header>
+
+<div class="kpis">
+  <div class="kpi" data-tip="Quantas vezes seus anúncios foram exibidos no período. Comparação vs período anterior de mesmo tamanho."><span class="lab">Impressões</span><div class="val">44.744</div><div class="delta pos">▲ +37.737 <small>(+539%)</small></div></div>
+  <div class="kpi" data-tip="Cliques e interações nos anúncios. Sem dado comparativo no export."><span class="lab">Interações</span><div class="val">2.536</div></div>
+  <div class="kpi" data-tip="Percentual de impressões que viraram clique. Acima de 5% em Pesquisa é considerado bom."><span class="lab">Taxa de interação</span><div class="val good">5,67%</div></div>
+  <div class="kpi" data-tip="Custo médio por interação no consolidado das campanhas."><span class="lab">CPC médio</span><div class="val">R$ 0,41</div></div>
+  <div class="kpi" data-tip="Total investido no período (média de R$ 43,15/dia). Queda de custo com alta de resultado = eficiência."><span class="lab">Custo</span><div class="val">R$ 1.035,53</div><div class="delta pos">▼ −R$ 171,26 <small>(−14,2%)</small></div></div>
+  <div class="kpi" data-tip="Total de conversões registradas. Período anterior: 43,0."><span class="lab">Conversões</span><div class="val good">249,5</div><div class="delta pos">▲ +206,5 <small>(+480%)</small></div></div>
+  <div class="kpi" data-tip="Custo médio por conversão. Período anterior: R$ 28,06 (R$ 1.206,79 ÷ 43 conv.)."><span class="lab">Custo / conv.</span><div class="val good">R$ 4,15</div><div class="delta pos">▼ −R$ 23,91 <small>(−85%)</small></div></div>
+</div>
+
+<section>
+  <h2><span class="dot" style="background:var(--blue)"></span>Evolução do investimento diário</h2>
+  <div class="chart-card"><canvas id="chartCusto" height="90"></canvas>
+  <p style="font-size:12px;color:var(--muted);margin-top:10px">Investimento estável em torno de R$ 43/dia, com pico em 08/07 (R$ 70,92). A queda em 24/07 reflete dia parcial no momento do export — não é perda de veiculação.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="dot" style="background:var(--green)"></span>Desempenho por campanha</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="camp-grid" id="campGrid"></div>
+</section>
+
+<section>
+  <h2><span class="dot" style="background:var(--green)"></span>O que está funcionando</h2>
+
+  <div class="block pos">
+    <h3>PMax entregando volume a custo excepcional — R$ 1,45 por conversão</h3>
+    <p>A Leads-Performance Max-1 gerou 206 conversões (83% do total da conta) consumindo apenas 29% do investimento (R$ 299,38). A taxa de conversão de 10,73% e o CPC de R$ 0,16 mostram que o algoritmo encontrou um bolsão de público barato e responsivo. É a campanha que sustenta o CPA médio da conta em R$ 4,15.</p>
+    <div class="act"><b>Como escalar:</b> suba o orçamento diário de R$ 35 em incrementos de 20% a cada 4–5 dias (R$ 35 → 42 → 50), sem mexer no CPA desejado. Aumentos graduais evitam reiniciar a calibragem do algoritmo. Antes de escalar, confirme na aba de conversões quais ações estão sendo contadas — CPA de R$ 1,45 sugere que há conversões leves (ex.: clique no WhatsApp) somadas junto com leads qualificados. Se for o caso, vale separar conversão primária de secundária para escalar com segurança.</div>
+  </div>
+
+  <div class="block pos">
+    <h3>Shirobody e Heaven com CTR acima do benchmark e conta redonda</h3>
+    <p>As duas campanhas de produto rodam com taxa de interação de 5,73% e 5,88% — acima do patamar de 5% que marca um bom anúncio de Pesquisa — e taxas de conversão de 5,47% e 8,22%, bem acima do benchmark de 3%. As pontuações de otimização de 95,25 e 95,15 confirmam estrutura saudável: anúncio relevante, keyword bem casada com a intenção e landing page fazendo o trabalho.</p>
+    <div class="act"><b>Como replicar:</b> a Heaven é hoje a Pesquisa mais eficiente da conta (CPA R$ 22,14 vs R$ 39,35 da Shirobody, com taxa de conversão 50% maior). Use os títulos e a estrutura de grupo de anúncios da Heaven como modelo ao revisar a Shirobody — o gargalo dela é o CPC de R$ 2,15, o mais caro da conta.</div>
+  </div>
+
+  <div class="block pos">
+    <h3>Campanha Geral converte a 7,08% mesmo com clique barato</h3>
+    <p>Com CPC de R$ 0,97 e taxa de conversão de 7,08%, a Geral entrega 34 conversões a R$ 13,69 — um CPA competitivo para uma campanha ampla de Pesquisa. O tráfego que ela traz é barato e converte, o que valida a estratégia de Maximizar conversões para esse escopo.</p>
+    <div class="act"><b>Como ampliar:</b> essa campanha está limitada pelo orçamento (ver Pontos de Atenção). Cada real represado aqui é conversão a ~R$ 14 que deixa de acontecer.</div>
+  </div>
+
+  <div class="block pos">
+    <h3>Investimento sob controle, sem desperdício visível</h3>
+    <p>O gasto diário se manteve entre R$ 30 e R$ 55 na maior parte do período, com média de R$ 43,15/dia — dentro do teto somado dos orçamentos (R$ 70/dia). A segunda quinzena gastou 19,6% menos que a primeira sem sinal de queda estrutural, o que indica leilões mais eficientes, não perda de entrega.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="dot" style="background:var(--amber)"></span>Pontos de atenção</h2>
+
+  <div class="block warn">
+    <h3>Geral limitada pelo orçamento — conversões sendo deixadas na mesa</h3>
+    <p>O próprio Google marca a campanha como "limitado pelo orçamento": os R$ 15/dia não dão conta da demanda (na prática ela já força R$ 19,40/dia de média). Com CPA de R$ 13,69 e conversão de 7%, o teto de orçamento está cortando tráfego rentável no meio do dia.</p>
+    <div class="act"><b>Ação:</b> suba o orçamento da Geral para R$ 20–25/dia. Se o caixa do mês não permitir aumentar o total, realoque a partir da Shirobody, que hoje tem o CPA mais caro da conta (R$ 39,35).</div>
+  </div>
+
+  <div class="block warn">
+    <h3>Shirobody com CPC quase 20% acima da Heaven e CPA 78% maior</h3>
+    <p>Mesmo estrutura de produto, mesma estratégia de CPA desejado — mas a Shirobody paga R$ 2,15 por clique contra R$ 1,82 da Heaven, e converte menos (5,47% vs 8,22%). O resultado é um CPA de R$ 39,35, quase o dobro. A causa mais provável é leilão mais disputado nas keywords de Shirobody ou anúncio menos casado com a intenção de busca.</p>
+    <div class="act"><b>Ação:</b> puxe o relatório de termos de pesquisa da Shirobody e adicione negativas para termos genéricos; depois compare os títulos com os da Heaven. Se o CPA não ceder em 2 semanas, teste reduzir o CPA desejado em ~10% para forçar o leilão a filtrar cliques caros.</div>
+  </div>
+
+  <div class="block warn">
+    <h3>Pontuação de otimização da PMax zerada no export</h3>
+    <p>A coluna mostra 0,00 para a PMax — quase certamente uma lacuna do export, não um problema real (a campanha performa bem). Ainda assim, vale confirmar na interface se há recomendações pendentes que estejam derrubando o score.</p>
+    <div class="act"><b>Ação:</b> abrir a aba Recomendações da PMax e aplicar/dispensar o que estiver pendente. Leva 5 minutos.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="dot" style="background:var(--blue)"></span>Próximos passos — 7 dias</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><p><b>Aumentar orçamento da Geral para R$ 20–25/dia.</b> É a alavanca de maior retorno imediato: campanha limitada, CPA de R$ 13,69 e demanda comprovada.</p></div>
+    <div class="step"><div class="n">2</div><p><b>Auditar as ações de conversão da PMax.</b> Confirmar o que compõe as 206 conversões e separar primárias de secundárias antes de escalar.</p></div>
+    <div class="step"><div class="n">3</div><p><b>Escalar a PMax em +20% (R$ 35 → R$ 42/dia)</b> após a auditoria do passo 2, mantendo o CPA desejado intacto.</p></div>
+    <div class="step"><div class="n">4</div><p><b>Limpar termos de pesquisa da Shirobody</b> e adicionar palavras negativas — é onde o CPC de R$ 2,15 está sendo inflado.</p></div>
+    <div class="step"><div class="n">5</div><p><b>Replicar a estrutura de anúncios da Heaven na Shirobody</b> (títulos, extensões e agrupamento), usando a campanha mais eficiente como referência.</p></div>
+  </div>
+</section>
+
+<footer>
+  Variações (▲▼) calculadas contra o período anterior de mesmo tamanho, conforme comparação da interface do Google Ads: impressões 6.997 → 44.744, conversões 43,0 → 249,5, custo R$ 1.206,79 → R$ 1.035,53. Interações, CTR e CPC sem base comparativa no export. Nenhuma campanha em fase de aprendizado no período segundo o status do export (todas "Qualificado"). CPA médio da conta fortemente influenciado pela PMax — analise Pesquisa e PMax separadamente ao comparar (Pesquisa: CPA R$ 17,34 · PMax: CPA R$ 1,45). Dados de 24/07 parciais no momento da exportação.
+</footer>
+
+</div>
+<div class="toast" id="toast">Resumo copiado!</div>
+
+<script>
+const dias = ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"];
+const custos = [51.45,48.79,55.24,39.88,29.91,47.21,51.59,70.92,40.71,52.58,47.91,37.95,48.02,39.19,38.28,44.88,44.67,33.89,46.33,37.41,40.70,61.28,22.70,4.04];
+
+new Chart(document.getElementById('chartCusto'),{
+  type:'line',
+  data:{labels:dias.map(d=>d+"/07"),datasets:[{
+    label:'Custo diário (R$)',data:custos,borderColor:'#22C55E',
+    backgroundColor:'rgba(34,197,94,.08)',fill:true,tension:.35,
+    pointRadius:3,pointBackgroundColor:'#4ADE80',borderWidth:2}]},
+  options:{
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'R$ '+c.parsed.y.toFixed(2).replace('.',',')}}},
+    scales:{
+      x:{grid:{color:'#1E1E1E'},ticks:{color:'#9A9A9A',font:{size:11}}},
+      y:{grid:{color:'#1E1E1E'},ticks:{color:'#9A9A9A',callback:v=>'R$ '+v}}
+    }
+  }
+});
+
+const camps = {
+  "Visão geral":{"Impressões":"44.744","Interações":"2.536","Taxa interação":"5,67%","CPC médio":"R$ 0,41","Custo":"R$ 1.035,53","Conversões":"249,5","Custo/conv.":"R$ 4,15","Taxa conv.":"9,84%"},
+  "PMax — Leads":{"Impressões":"23.019","Interações":"1.919","Taxa interação":"8,34%","CPC médio":"R$ 0,16","Custo":"R$ 299,38","Conversões":"206","Custo/conv.":"R$ 1,45","Taxa conv.":"10,73%"},
+  "Geral":{"Impressões":"19.363","Interações":"480","Taxa interação":"2,48%","CPC médio":"R$ 0,97","Custo":"R$ 465,63","Conversões":"34","Custo/conv.":"R$ 13,69","Taxa conv.":"7,08%"},
+  "Heaven":{"Impressões":"1.241","Interações":"73","Taxa interação":"5,88%","CPC médio":"R$ 1,82","Custo":"R$ 132,81","Conversões":"6","Custo/conv.":"R$ 22,14","Taxa conv.":"8,22%"},
+  "Shirobody":{"Impressões":"1.116","Interações":"64","Taxa interação":"5,73%","CPC médio":"R$ 2,15","Custo":"R$ 137,71","Conversões":"3,5","Custo/conv.":"R$ 39,35","Taxa conv.":"5,47%"}
+};
+const tabsEl=document.getElementById('tabs'), gridEl=document.getElementById('campGrid');
+Object.keys(camps).forEach((name,i)=>{
+  const b=document.createElement('button');
+  b.className='tab'+(i===0?' active':''); b.textContent=name;
+  b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');render(name);};
+  tabsEl.appendChild(b);
+});
+function render(name){
+  gridEl.innerHTML='';
+  Object.entries(camps[name]).forEach(([l,v])=>{
+    const d=document.createElement('div');d.className='camp-card';
+    d.innerHTML='<div class="l">'+l+'</div><div class="v">'+v+'</div>';
+    gridEl.appendChild(d);
+  });
+}
+render("Visão geral");
+
+function copiarResumo(){
+  const txt="Google Ads SHR (1–24 jul): 249,5 conversões (+480% vs período anterior) gastando 14% menos (R$ 1.035,53). CPA despencou de R$ 28,06 para R$ 4,15. Destaque: PMax gerou 206 conversões a R$ 1,45 cada. Próximo passo: aumentar orçamento da campanha Geral, que está limitada pelo orçamento.";
+  navigator.clipboard.writeText(txt).then(()=>{
+    const t=document.getElementById('toast');t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2000);
+  });
+}
+</script>
+</body>
+</html>
